@@ -1,38 +1,242 @@
-.App {
-  text-align: center;
+/* =========================
+   APP STYLES (clean & modern)
+   ========================= */
+
+/* root variables - easy to tune */
+:root{
+  --page-bg-1: #2c2c2c;
+  --page-bg-2: #7a7a7a;
+  --card-bg-1: #0f0f10;
+  --card-bg-2: #222225;
+  --accent: #ffb260;
+  --glass: rgba(255,255,255,0.08);
+  --radius: 20px;
+
+  /* motion / parallax intensity */
+  --parallax-poster-translate: 8px;    /* poster shift */
+  --parallax-sticker-translate: 14px;  /* stickers */
+  --mx: 0;  /* mouse x (-1..1) */
+  --my: 0;  /* mouse y (-1..1) */
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
+/* Reset & base */
+* { box-sizing: border-box; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+html,body,#root { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; color: #fff; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+.page {
   min-height: 100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  background: linear-gradient(180deg, var(--page-bg-1) 0%, var(--page-bg-2) 100%);
+}
+
+/* Card base */
+.card {
+  width: clamp(320px, 86vw, 960px);
+  max-width: calc(100% - 40px);
+  background: linear-gradient(180deg, var(--card-bg-1) 0%, var(--card-bg-2) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: clamp(18px, 3.5vw, 36px);
+  position: relative;
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  gap: clamp(12px, 2.2vw, 28px);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.48);
+  border: 1px solid rgba(255,255,255,0.04);
+  transform-origin: center;
+  opacity: 0;
+  transform: translateY(20px) scale(.995);
+  transition: transform .52s cubic-bezier(.2,.9,.2,1), opacity .45s ease;
+  /* parallax variables (updated by JS) */
+  --mx: 0;
+  --my: 0;
+}
+.card.is-ready { opacity:1; transform: translateY(0) scale(1); }
+
+/* subtle 3D tilt using CSS variables */
+.card[style] { /* only when JS sets variables */
+  transform: translateY(calc(var(--my) * 6px)) scale(1.002);
 }
 
-.App-link {
-  color: #61dafb;
+/* Poster wrapper uses aspect-ratio to keep consistent layout */
+.poster-wrapper {
+  width: 100%;
+  aspect-ratio: 2/3; /* poster-like */
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: inset 0 -18px 60px rgba(0,0,0,0.22);
+  background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.06));
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* poster image fits whole area without cropping */
+.poster-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* contain -> keep whole poster visible */
+  display: block;
+  transform: translate3d(calc(var(--mx) * var(--parallax-poster-translate) * -1), calc(var(--my) * var(--parallax-poster-translate)), 0) scale(1.02);
+  transition: transform .35s ease;
+  background: #0b0b0b; /* filler when poster has letterbox */
 }
+
+/* poster badge */
+.poster-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(255,255,255,0.08);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight:700;
+  font-size:13px;
+  backdrop-filter: blur(4px);
+  color: #fff;
+  transform: translateY(6px);
+  opacity:0;
+  animation: badgeIn .6s .28s forwards cubic-bezier(.2,.9,.2,1);
+}
+@keyframes badgeIn { to { transform: translateY(0); opacity:1; } }
+
+/* poster controls (prev/next) - small accessible arrows */
+.poster-control {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 20px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.poster-control:hover { transform: translateY(-50%) scale(1.06); background: rgba(0,0,0,0.6); }
+.poster-control:active { transform: translateY(-50%) scale(.98); }
+.poster-control.prev { left: 10px; }
+.poster-control.next { right: 10px; }
+.poster-control:focus { outline: 3px solid rgba(255,187,100,0.16); }
+
+/* content */
+.card-content { position: relative; z-index: 10; padding-inline: clamp(8px, 2vw, 24px); }
+.title { margin:6px 0 0 0; font-size: clamp(20px, 3.4vw, 42px); line-height:1.02; font-weight:800; text-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+.subtitle { margin:12px 0; font-size: clamp(13px, 1.6vw, 16px); color: rgba(255,255,255,0.92); line-height:1.45; opacity:0; transform: translateY(6px); animation: fadeInUp .5s .22s forwards; }
+.details { margin:10px 0 14px 0; font-size: clamp(13px, 1.5vw, 15px); color: rgba(255,255,255,0.95); line-height:1.55; opacity:0; transform: translateY(8px); animation: fadeInUp .5s .3s forwards; }
+.footer-note { font-size: clamp(12px,1.2vw,14px); color: rgba(255,255,255,0.85); margin-bottom:8px; opacity:0; transform: translateY(8px); animation: fadeInUp .45s .36s forwards; }
+@keyframes fadeInUp { to { opacity:1; transform: translateY(0); } }
+
+/* stickers: behind content, decorative */
+.sticker {
+  position: absolute;
+  width: clamp(68px, 8.2vw, 130px);
+  height: clamp(68px, 8.2vw, 130px);
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  border: 5px solid rgba(255,255,255,0.95);
+  background: #fff;
+  filter: grayscale(12%) contrast(98%) brightness(100%);
+  transition: transform .22s ease, box-shadow .22s ease, opacity .36s ease;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(-10px) rotate(-4deg) scale(.98);
+  animation: stickerDrop .6s forwards cubic-bezier(.2,.9,.2,1);
+  will-change: transform, opacity;
+}
+.sticker-1 { animation-delay:.10s; }
+.sticker-2 { animation-delay:.18s; }
+.sticker-3 { animation-delay:.26s; }
+.sticker-4 { animation-delay:.34s; }
+
+.top-left { top: clamp(36px, 4vw, 52px); left: clamp(8px, 1.2vw, 16px); transform: rotate(-6deg); }
+.top-right { top: clamp(-8px, -1vw, -4px); right: clamp(8px,1.2vw,16px); transform: rotate(4deg); }
+.bottom-left { bottom: clamp(-8px,-1vw,-4px); left: clamp(8px,1.2vw,16px); transform: rotate(4deg); }
+.bottom-right { bottom: clamp(8px,1.6vw,16px); right: 0; transform: rotate(-4deg); }
+
+/* stickers parallax - move on mouse via CSS variables */
+.sticker {
+  transform-origin: center;
+  transform: translate3d(
+    calc(var(--my) * var(--parallax-sticker-translate) * 0.6),
+    0,
+    0
+  ) rotate(-4deg) scale(.98);
+}
+.sticker:hover { transform: scale(1.06) translateZ(0); z-index: 11; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+
+/* sticker animation keyframes */
+@keyframes stickerDrop { to { opacity:1; transform: translateY(0) rotate(0deg) scale(1); } }
+
+/* RSVP button */
+.card-actions { margin-top:12px; }
+.rsvp-button {
+  display:inline-block;
+  padding: 12px 18px;
+  background: linear-gradient(90deg,#fff,#f3f3f3);
+  color:#111;
+  border-radius:999px;
+  text-decoration:none;
+  font-weight:800;
+  box-shadow:0 14px 38px rgba(0,0,0,0.27);
+  transition: transform .14s ease, box-shadow .14s ease;
+  letter-spacing:.2px;
+  animation: btnPop .5s .5s forwards;
+  opacity:0; transform: translateY(8px) scale(.99);
+}
+@keyframes btnPop { to { opacity:1; transform: translateY(0) scale(1); } }
+.rsvp-button:hover { transform: translateY(-4px); box-shadow: 0 20px 56px rgba(0,0,0,0.34); }
+.rsvp-button:focus { outline: 3px solid rgba(255,187,100,0.14); border-radius: 999px; }
+
+/* layout for landscape wide screens */
+@media (min-width: 1000px) {
+  .card { flex-direction: row; gap: clamp(18px,2.6vw,36px); padding: clamp(22px,3.2vw,40px); height: 520px; }
+  .poster-wrapper { width: 380px; height: 100%; flex:0 0 380px; aspect-ratio: auto; }
+  .card-content { padding: 20px 28px; display:flex; flex-direction:column; justify-content:center; flex:1; }
+  .title { font-size: clamp(28px, 2.8vw, 48px); }
+  /* poster parallax transform stronger on wide screens */
+  .poster-image { transform: translate3d(calc(var(--mx) * calc(var(--parallax-poster-translate) * -1)), calc(var(--my) * var(--parallax-poster-translate)), 0) scale(1.02); }
+  .sticker { width: clamp(84px,8.5vw,150px); height: clamp(84px,8.5vw,150px); }
+}
+
+/* small screens */
+@media (max-width: 700px) {
+  .card { width: 96%; padding: 18px; }
+  .poster-wrapper { height: 150px; aspect-ratio: auto; }
+  .title { font-size: 22px; }
+  /* hide stickers on tiny devices to avoid overlap */
+  .sticker { display: none; }
+}
+
+/* accessibility: prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card, .poster-image, .sticker, .rsvp-button, .poster-control {
+    transition: none !important;
+    animation: none !important;
+  }
+  .poster-image, .sticker { transform: none !important; }
+}
+
+/* focus-visible polyfill styles */
+:focus { outline: none; }
+:focus-visible { outline-offset: 2px; }
+
+/* small helpers */
+.visually-hidden {
+  position: absolute !important;
+  height: 1px; width: 1px;
+  overflow: hidden; clip: rect(1px,1px,1px,1px);
+  white-space: nowrap;
+}
+
+/* minor polish */
+.poster-control { opacity: 0.9; }
